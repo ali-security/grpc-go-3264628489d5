@@ -23,6 +23,8 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -267,6 +269,9 @@ func (s) TestParsedTarget_WithCustomDialer(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.target, func(t *testing.T) {
+			if runtime.GOOS == "windows" && strings.HasPrefix(test.target, "unix:/") {
+				t.Skip("skipping on Windows: absolute unix socket paths are not resolved the same way on Windows")
+			}
 			addrCh := make(chan string, 1)
 			dialer := func(_ context.Context, address string) (net.Conn, error) {
 				addrCh <- address

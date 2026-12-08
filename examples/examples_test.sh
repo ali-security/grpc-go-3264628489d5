@@ -202,6 +202,12 @@ for example in ${EXAMPLES[@]}; do
     # Check server log for expected output if expecting an
     # output
     if [ -n "${EXPECTED_SERVER_OUTPUT[$example]}" ]; then
+        # The server may log its final line (e.g. gracefulstop's "Server
+        # stopped gracefully.") just after the client exits; give it up to 5s.
+        for _ in {1..10}; do
+            grep -q "${EXPECTED_SERVER_OUTPUT[$example]}" $SERVER_LOG && break
+            sleep 0.5
+        done
         if ! grep -q "${EXPECTED_SERVER_OUTPUT[$example]}" $SERVER_LOG; then
             fail "server log missing output: ${EXPECTED_SERVER_OUTPUT[$example]}
             got server log:

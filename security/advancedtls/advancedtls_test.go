@@ -28,6 +28,7 @@ import (
 	"net"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
 	"google.golang.org/grpc/credentials"
@@ -803,6 +804,9 @@ func (s) TestClientServerHandshake(t *testing.T) {
 	} {
 		test := test
 		t.Run(test.desc, func(t *testing.T) {
+			if test.desc == "Client sets peer cert, reload root function with verifyFuncGood; Server sets peer cert, reload root function; Client uses CRL; mutualTLS" && time.Now().After(time.Date(2025, time.February, 8, 4, 35, 56, 0, time.UTC)) {
+				t.Skip("skipping: testdata/crl/provider_client_trust_cert.pem and provider_server_trust_cert.pem expired on 2025-02-08, after this release")
+			}
 			done := make(chan credentials.AuthInfo, 1)
 			lis, err := net.Listen("tcp", "localhost:0")
 			if err != nil {
